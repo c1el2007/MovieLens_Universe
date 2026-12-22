@@ -6,6 +6,7 @@ Chạy:
     python tools/install_app.py --icon-only  # Chỉ tạo lại file app/MovieLens_Universe.ico
 """
 import argparse
+import ctypes
 import math
 import os
 import shutil
@@ -15,12 +16,20 @@ import sys
 import zlib
 from pathlib import Path
 
+try:
+    import winreg
+except ImportError:
+    winreg = None
+
 ROOT = Path(__file__).resolve().parent.parent
 APP_DIR = ROOT / 'app'
 ICO_PATH = APP_DIR / 'MovieLens_Universe.ico'
 PNG_PATH = APP_DIR / 'icon_256.png'
 OFFLINE_HTML = ROOT / 'MovieLens_Universe_offline.html'
 APP_NAME = 'MovieLens Universe'
+APP_VERSION = '2.0.0'
+APP_AUMID = 'MovieLens.Universe.DesktopApp'
+UNINSTALL_SUBKEY = r'Software\Microsoft\Windows\CurrentVersion\Uninstall\MovieLensUniverse'
 
 
 def _png_chunk(tag: bytes, data: bytes) -> bytes:
@@ -224,7 +233,7 @@ def windows_folders() -> tuple[Path, Path]:
     return Path(out[0].strip()), Path(out[1].strip())
 
 
-def create_shortcut(lnk_path: Path, target: str, args: str, workdir: Path, icon: Path, desc: str) -> None:
+def create_shortcut(lnk_path: Path, target: str, args: str, workdir: Path, icon: Path, desc: str, aumid: str = APP_AUMID) -> None:
     def esc_ps(s: str) -> str:
         return s.replace("'", "''")
 
@@ -237,16 +246,130 @@ def create_shortcut(lnk_path: Path, target: str, args: str, workdir: Path, icon:
         f"$s.IconLocation = '{esc_ps(str(icon))},0';"
         f"$s.Description = '{esc_ps(desc)}';"
         "$s.Save();"
+        + """
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
+
+public static class LnkAumid {
+    [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+    class CShellLink {}
+
+    [StructLayout(LayoutKind.Sequential, Pack = 4)]
+    struct PropertyKey {
+        public Guid fmtid;
+        public uint pid;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct PropVariant {
+        public ushort vt;
+        public ushort r1;
+        public ushort r2;
+        public ushort r3;
+        public IntPtr ptr;
+        public IntPtr pad;
+    }
+
+    [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IPropertyStore {
+        int GetCount(out uint cProps);
+        int GetAt(uint iProp, out PropertyKey pkey);
+        int GetValue(ref PropertyKey key, out PropVariant pv);
+        int SetValue(ref PropertyKey key, ref PropVariant pv);
+        int Commit();
+    }
+
+    public static void Set(string path, string aumid) {
+        object obj = new CShellLink();
+        IPersistFile pf = (IPersistFile)obj;
+        pf.Load(path, 2);
+        IPropertyStore ps = (IPropertyStore)obj;
+        PropertyKey key = new PropertyKey {
+            fmtid = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"),
+            pid = 5
+        };
+        PropVariant pv = new PropVariant {
+            vt = 31,
+            ptr = Marshal.StringToCoTaskMemUni(aumid)
+        };
+        try {
+            Marshal.ThrowExceptionForHR(ps.SetValue(ref key, ref pv));
+            Marshal.ThrowExceptionForHR(ps.Commit());
+            pf.Save(path, true);
+        } finally {
+            Marshal.FreeCoTaskMem(pv.ptr);
+            Marshal.ReleaseComObject(obj);
+        }
+    }
+}
+'@
+"""
+        + f"[LnkAumid]::Set('{esc_ps(str(lnk_path))}', '{esc_ps(aumid)}');"
     )
     subprocess.run(['powershell', '-NoProfile', '-Command', script], check=True)
 
 
+def _notify_shell_change() -> None:
+    """Thông báo Windows Shell làm mới biểu tượng trên Desktop và Start Menu."""
+    try:
+        shell32 = ctypes.windll.shell32
+        shell32.SHChangeNotify(0x08000000, 0x0000, None, None)
+    except Exception:
+        pass
+
+
+def _is_offline_stale() -> bool:
+    if not OFFLINE_HTML.is_file():
+        return True
+    bundle_mtime = OFFLINE_HTML.stat().st_mtime
+    for folder in (ROOT / 'src', ROOT / 'web' / 'data'):
+        if folder.is_dir():
+            for p in folder.iterdir():
+                if p.is_file() and p.stat().st_mtime > bundle_mtime + 1.0:
+                    return True
+    return False
+
+
 def ensure_offline_bundle() -> None:
-    if OFFLINE_HTML.is_file():
+    if not _is_offline_stale():
         return
-    print('Chưa có MovieLens_Universe_offline.html — đang tự động đóng gói...')
+    print('Đang tự động đóng gói phiên bản mới nhất của MovieLens_Universe_offline.html...')
     subprocess.run([sys.executable, str(ROOT / 'tools' / 'build_web.py')], check=True)
     subprocess.run([sys.executable, str(ROOT / 'tools' / 'build_offline.py')], check=True)
+
+
+def register_windows_app() -> None:
+    """Đăng ký MovieLens Universe vào Windows Settings -> Apps -> Installed apps."""
+    if winreg is None:
+        return
+    size_kb = max(1, OFFLINE_HTML.stat().st_size // 1024)
+    uninstall_cmd = f'"{sys.executable}" "{Path(__file__).resolve()}" --uninstall'
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, UNINSTALL_SUBKEY) as key:
+        winreg.SetValueEx(key, 'DisplayName', 0, winreg.REG_SZ, APP_NAME)
+        winreg.SetValueEx(key, 'DisplayVersion', 0, winreg.REG_SZ, APP_VERSION)
+        winreg.SetValueEx(key, 'Publisher', 0, winreg.REG_SZ, 'Nguyễn Quang An')
+        winreg.SetValueEx(key, 'DisplayIcon', 0, winreg.REG_SZ, f'{ICO_PATH},0')
+        winreg.SetValueEx(key, 'InstallLocation', 0, winreg.REG_SZ, str(ROOT))
+        winreg.SetValueEx(key, 'UninstallString', 0, winreg.REG_SZ, uninstall_cmd)
+        winreg.SetValueEx(key, 'QuietUninstallString', 0, winreg.REG_SZ, uninstall_cmd)
+        winreg.SetValueEx(key, 'URLInfoAbout', 0, winreg.REG_SZ, 'https://github.com/c1el2007/MovieLens_Universe')
+        winreg.SetValueEx(key, 'EstimatedSize', 0, winreg.REG_DWORD, int(size_kb))
+        winreg.SetValueEx(key, 'NoModify', 0, winreg.REG_DWORD, 1)
+        winreg.SetValueEx(key, 'NoRepair', 0, winreg.REG_DWORD, 1)
+    print(f'[OK] Đã đăng ký vào Windows Installed Apps ({APP_NAME} v{APP_VERSION})')
+
+
+def unregister_windows_app() -> bool:
+    if winreg is None:
+        return False
+    try:
+        winreg.DeleteKey(winreg.HKEY_CURRENT_USER, UNINSTALL_SUBKEY)
+        print(f'[OK] Đã gỡ đăng ký khỏi Windows Installed Apps ({APP_NAME})')
+        return True
+    except FileNotFoundError:
+        return False
 
 
 def install_app() -> None:
@@ -255,7 +378,7 @@ def install_app() -> None:
     browser_name, browser_exe = find_browser()
     desktop, start_menu = windows_folders()
     app_url = OFFLINE_HTML.resolve().as_uri()
-    args = f'--app="{app_url}" --window-size=1360,840'
+    args = f'--app="{app_url}" --window-size=1400,880'
     desc = 'MovieLens Universe — Thiên hà 3D của 9.742 bộ phim và 100.836 lượt chấm điểm'
 
     targets = [
@@ -268,6 +391,8 @@ def install_app() -> None:
         create_shortcut(lnk, browser_exe, args, ROOT, ICO_PATH, desc)
         print(f'[OK] Đã tạo biểu tượng ứng dụng ({label}): {lnk}')
 
+    register_windows_app()
+    _notify_shell_change()
     print(f'[OK] Biểu tượng HD đã lưu: {ICO_PATH} ({ICO_PATH.stat().st_size:,} bytes)')
     print(f'[OK] Trình chạy ứng dụng: {browser_name} (chế độ cửa sổ ứng dụng độc lập, không thanh địa chỉ)')
 
@@ -280,7 +405,11 @@ def uninstall_app() -> None:
             lnk.unlink()
             print(f'[OK] Đã gỡ: {lnk}')
             removed += 1
-    if removed == 0:
+    if unregister_windows_app():
+        removed += 1
+    if removed:
+        _notify_shell_change()
+    else:
         print('Không tìm thấy biểu tượng ứng dụng nào để gỡ.')
 
 
