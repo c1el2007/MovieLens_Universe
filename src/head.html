@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%230f4650'/%3E%3Cstop offset='100%25' stop-color='%2304161b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%235be3d1' stroke-opacity='.35' stroke-width='1.5' stroke-dasharray='4 4'/%3E%3Ccircle cx='18' cy='24' r='3' fill='%23ff5a5f'/%3E%3Ccircle cx='46' cy='22' r='2.5' fill='%23ffe08a'/%3E%3Ccircle cx='44' cy='43' r='3' fill='%235be3d1'/%3E%3Ccircle cx='21' cy='42' r='2' fill='%23da77f2'/%3E%3Ccircle cx='32' cy='32' r='5.2' fill='%23ffffff'/%3E%3C/svg%3E">
+<title>MovieLens Universe</title>
+<meta name="claude:search" content="MovieLens Universe là ứng dụng web 3D biến 9.742 bộ phim và 100.836 lượt chấm điểm MovieLens thành một thiên hà có thể xoay, phóng to và bay vào. Người xem đổi giữa bảy bố cục dữ liệu, tua lại 22 năm chấm phim, huấn luyện mô hình gợi ý ngay trên trình duyệt, nối hai phim bất kỳ bằng đường đi ngắn nhất, chấm phim để vẽ chòm sao gu của mình, chơi đố vui và chạy chế độ thuyết trình theo chương. Giao diện tối màu xanh lam đậm với sao phát sáng và tinh vân, giống một nhà chiếu hình vũ trụ cho dữ liệu.">
+<meta name="description" content="Thiên hà 3D của 9.742 bộ phim và 100.836 lượt chấm điểm MovieLens. Bài tập lớn Lập trình khoa học dữ liệu, đề tài 11, Nguyễn Quang An.">
+<!-- Be Vietnam Pro, SIL Open Font License 1.1, shipped with the app -->
+<style>
+@font-face{font-family:'Be Vietnam Pro';font-weight:400;font-display:swap;src:url(fonts/bvp-400-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Be Vietnam Pro';font-weight:400;font-display:swap;src:url(fonts/bvp-400-vi.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-weight:400;font-display:swap;src:url(fonts/bvp-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Be Vietnam Pro';font-weight:500;font-display:swap;src:url(fonts/bvp-400-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Be Vietnam Pro';font-weight:500;font-display:swap;src:url(fonts/bvp-500-vi.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-weight:500;font-display:swap;src:url(fonts/bvp-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Be Vietnam Pro';font-weight:600;font-display:swap;src:url(fonts/bvp-700-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Be Vietnam Pro';font-weight:600;font-display:swap;src:url(fonts/bvp-600-vi.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-weight:600;font-display:swap;src:url(fonts/bvp-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Be Vietnam Pro';font-weight:700;font-display:swap;src:url(fonts/bvp-700-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Be Vietnam Pro';font-weight:700;font-display:swap;src:url(fonts/bvp-700-vi.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-weight:700;font-display:swap;src:url(fonts/bvp-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Be Vietnam Pro';font-weight:800;font-display:swap;src:url(fonts/bvp-700-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Be Vietnam Pro';font-weight:800;font-display:swap;src:url(fonts/bvp-800-vi.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-weight:800;font-display:swap;src:url(fonts/bvp-800.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
+<style>
+:root{color-scheme:dark;--bg:#04161b;--bg2:#08252c;--panel:rgba(5,27,33,.84);--line:rgba(150,220,212,.16);--ink:#eaf5f2;--mut:#93b6b2;--acc:#ff5a5f;--acc2:#5be3d1;--you:#ffe08a;--r:14px;--f:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;--fl:338px;--fr:10px}
+*{box-sizing:border-box;min-width:0;scrollbar-width:thin;scrollbar-color:rgba(150,220,212,.3) transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:10px;padding:8px 12px;min-height:40px}
+button:hover{background:rgba(255,255,255,.09)}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}.pri:hover{background:#ff7478}
+.panel{background:var(--panel);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.01em}
+.mut{color:var(--mut)}.num{font-variant-numeric:tabular-nums}
+body.paneled{--fr:388px}body.bare{--fl:10px}
+@media (max-width:860px){body,body.paneled{--fl:10px;--fr:10px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="hero">
+
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;background:radial-gradient(circle at 62% 48%,#0b3038,#04161b 70%)}
+#gl.drag{cursor:grabbing}#gl.hot{cursor:pointer}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2;transition:opacity .5s}
+body.hero #labels{opacity:0}
+.lab{position:absolute;left:0;top:0;white-space:nowrap;font-size:12px;line-height:1.25;color:var(--ink);text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.8);will-change:transform;transition:opacity .25s}
+.lab small{display:block;font-size:11px;color:var(--mut);font-weight:400}
+.lab.big{font-size:15px;font-weight:700}.lab.huge{font-size:clamp(26px,4vw,52px);font-weight:800;letter-spacing:-.02em;color:#fff}
+.lab.const,.lab.sel,.lab.nb,.lab.you,.lab.rec,.lab.step{background:rgba(3,17,21,.64);border-radius:9px;padding:3px 9px;text-shadow:none}
+.lab.const{font-size:13px;font-weight:600;color:#e2f5f1}
+.lab.const.dot{padding-left:22px}.lab.const.dot::before{content:'';position:absolute;left:9px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.lab.sel{font-size:14px;font-weight:700;color:#fff;border:1px solid rgba(255,90,95,.6)}.lab.nb{color:#d9f7f2}
+.lab.tick{font-size:11.5px;color:var(--mut)}.lab.film{color:#fff;text-shadow:0 0 3px #03151a,0 0 7px #03151a,0 1px 2px #000}.lab.you{color:var(--you);font-weight:600}.lab.rec{color:var(--acc2);font-weight:600}
+.lab.sky{color:var(--you);font-size:clamp(20px,2.4vw,34px);font-weight:800;letter-spacing:-.02em}
+.lab.step{font-size:13px;font-weight:600;color:#fff}.lab.step b{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:7px;border-radius:50%;background:var(--you);color:#231a00;font-size:11px}
+.lab.axis{font-size:14px;font-weight:700;color:#fff;background:rgba(3,17,21,.64);border-radius:9px;padding:4px 10px;text-shadow:none}
+.lab.near{pointer-events:auto;cursor:pointer;background:rgba(4,22,27,.76);border:1px solid rgba(150,220,212,.22);border-radius:9px;padding:2px 8px 2px 18px;font-size:11.5px;font-weight:600;color:#e6f6f3;text-shadow:none;transition:opacity .2s,border-color .15s,background .15s}
+.lab.near::before{content:'';position:absolute;left:7px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--c,var(--acc2))}
+.lab.near:hover{background:rgba(12,48,56,.95);border-color:var(--acc2);color:#fff;z-index:5}
+#tip{position:fixed;z-index:30;pointer-events:none;max-width:300px;padding:10px 12px;font-size:13px;border-radius:11px}
+#tip b{display:block;font-size:14px;line-height:1.25}
+.tip-hist{display:flex;align-items:flex-end;gap:2px;height:20px;margin:6px 0 2px}
+.tip-hist i{flex:1;border-radius:2px 2px 0 0;min-height:2px}
+.tip-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:11.5px}
+.hero-fact{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:7px 13px;border-radius:99px;background:rgba(91,227,209,.1);border:1px solid rgba(91,227,209,.28);font-size:13px;color:#d9f7f2;pointer-events:auto;cursor:pointer;max-width:100%;transition:background .2s,border-color .2s}
+.hero-fact:hover{background:rgba(91,227,209,.18);border-color:var(--acc2)}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--acc2);flex:none;box-shadow:0 0 0 0 rgba(91,227,209,.7);animation:pdot 2.2s infinite}
+@keyframes pdot{0%{box-shadow:0 0 0 0 rgba(91,227,209,.65)}70%{box-shadow:0 0 0 8px rgba(91,227,209,0)}100%{box-shadow:0 0 0 0 rgba(91,227,209,0)}}
+@keyframes drawerIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.drawer:not([hidden]){animation:drawerIn .22s ease-out}
+#hud{position:fixed;left:calc(var(--fl) + 4px);top:calc(var(--hdr,58px) + 18px);z-index:11;display:flex;align-items:center;gap:6px;padding:5px 8px 5px 11px;font-size:12.5px;border-radius:99px;max-width:calc(100vw - var(--fl) - var(--fr) - 16px);transition:opacity .35s}
+#hud .htxt{color:#d2eae6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+#hud button{min-height:28px;padding:2px 10px;border-radius:99px;font-size:12px;white-space:nowrap}
+#hud button[aria-pressed=true]{background:rgba(255,90,95,.22);border-color:var(--acc);color:#fff}
+#cruiseCard{position:fixed;right:14px;bottom:74px;z-index:11;width:min(346px,calc(100vw - var(--fl) - 24px));padding:12px 14px;animation:drawerIn .25s ease-out}
+#cruiseCard .cc-top{display:flex;gap:10px;align-items:flex-start}
+#cruiseCard .cc-title{font-size:15.5px;font-weight:800;line-height:1.2;margin-top:3px}
+#cruiseCard .cc-ins{font-size:12.5px;color:#cfe5e1;margin:8px 0 0;line-height:1.45}
+body.hero #hud,body.bare #hud,body.touring #hud,body.hero #cruiseCard,body.bare #cruiseCard,body.touring #cruiseCard{display:none!important}
+@media (max-width:1080px){#hud .htxt{display:none}}
+@media (max-width:860px){#hud{left:10px;top:calc(var(--hdr,58px) + 10px)}#cruiseCard{left:10px;right:10px;top:calc(var(--hdr,58px) + 52px);bottom:auto;width:auto}}
+</style>
+<canvas id="gl" aria-label="Thiên hà 3D gồm 9.742 bộ phim MovieLens. Kéo để xoay, cuộn để phóng to, bấm vào một ngôi sao để xem phim."></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="tip" class="panel" role="tooltip" hidden></div>
+
+<style>
+#hero{position:fixed;inset:0;z-index:24;display:grid;align-items:center;pointer-events:none;background:linear-gradient(90deg,rgba(3,17,21,.86),rgba(3,17,21,.5) 40%,transparent 68%);transition:opacity .8s,visibility .8s}
+body:not(.hero) #hero{opacity:0;visibility:hidden}
+#hero .in{padding:24px clamp(20px,6vw,104px);max-width:min(900px,100vw)}
+#hero h1{font-size:clamp(44px,7vw,108px);font-weight:800;line-height:1;letter-spacing:-.04em;margin:14px 0 18px}
+#hero .ln{display:block;white-space:nowrap}
+#hero .lead{margin:0;font-size:clamp(16px,1.3vw,19px);max-width:33em;color:#cfe5e1}
+#hero .top{margin:0;font-size:15px;font-weight:600;color:var(--acc2)}
+#hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 0;min-height:54px;align-items:center}
+#hero .cta button{pointer-events:auto;min-height:54px;padding:0 22px;font-size:17px;border-radius:14px;background:rgba(5,27,33,.7);border-color:rgba(150,220,212,.34)}
+#hero .cta .pri{background:var(--acc);border-color:var(--acc)}#hero .cta .pri:hover{background:#ff7478}
+body:not(.ready) #hero .cta button{display:none}body.ready #load{display:none}
+#load{width:min(420px,80vw)}#load p{margin:8px 0 0;color:var(--mut);font-size:14px}
+#load .lb{height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}#load .lb i{display:block;height:100%;width:0;background:var(--acc2);transition:width .2s}
+#hero .by{margin:26px 0 0;font-size:14px;color:var(--mut)}
+@media (max-width:860px){#hero{align-items:end;background:linear-gradient(0deg,rgba(3,17,21,.94),rgba(3,17,21,.6) 48%,transparent 78%)}#hero .in{padding:0 20px 34px}#hero .cta button{flex:1 1 100%}}
+</style>
+<section id="hero" aria-label="Mở đầu">
+  <div class="in">
+    <p class="top">Bài tập lớn Lập trình khoa học dữ liệu, đề tài 11</p>
+    <h1><span class="ln"><span id="hN">9.742</span> bộ phim,</span> <span class="ln">một thiên hà</span></h1>
+    <p class="lead">Mỗi ngôi sao là một bộ phim có thật. Chỗ đứng của nó do <span id="hR">100.836</span> lượt chấm điểm quyết định: hai phim nằm gần nhau khi cùng một kiểu người yêu thích chúng.</p>
+    <div id="heroFact" class="hero-fact" hidden role="button" tabindex="0" title="Bấm để khám phá ngay"><span class="pulse-dot"></span><span id="heroFactTxt"></span></div>
+    <div class="cta">
+      <div id="load" role="status"><div class="lb"><i id="lbar"></i></div><p id="lmsg">Đang tải dữ liệu…</p></div>
+      <button id="hGo" class="pri">Khám phá thiên hà</button>
+      <button id="hTour">Thuyết trình</button>
+      <button id="hMe">Vẽ chòm sao của bạn</button>
+    </div>
+    <p class="by">Nguyễn Quang An (A52225) · Giảng viên hướng dẫn: Ngô Mạnh Cường · Trường Đại học Thăng Long</p>
+  </div>
+</section>
+
+<style>
+claude-header{position:fixed;top:10px;left:10px;right:10px;z-index:20;display:flex;align-items:center;gap:8px;pointer-events:none;transition:opacity .4s;--claude-background:rgba(5,27,33,.84);--claude-color:#eaf5f2;--claude-radius:12px;--claude-height:48px;--claude-font-family:'Be Vietnam Pro',system-ui,sans-serif}
+claude-header>*{pointer-events:auto}
+.brand{display:flex;flex-direction:column;padding:6px 14px;min-height:52px;justify-content:center;text-align:left;color:inherit}
+.brand b{font-size:17px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.brand span{font-size:12px;color:var(--mut);white-space:nowrap}
+.seg{display:flex;gap:2px;padding:4px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;border:0;background:none;white-space:nowrap;padding:8px 11px;font-size:14px;color:var(--mut);border-radius:9px}
+.seg button[aria-selected=true]{background:rgba(91,227,209,.16);color:#fff}
+.search{position:relative;flex:1 1 180px;min-width:150px;max-width:330px;margin-left:auto}
+.search input{width:100%;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);font-size:16px}
+.sug{position:absolute;top:54px;left:0;right:0;max-height:56vh;overflow:auto;padding:6px;z-index:5;background:#06232a}
+.sug button,.mlist button{display:flex;width:100%;text-align:left;gap:10px;align-items:baseline;border:0;background:none;padding:8px 10px;border-radius:8px;min-height:40px}
+.sug button:hover,.sug button.on,.mlist button:hover{background:rgba(91,227,209,.12)}
+.sug small,.mlist small{color:var(--mut);margin-left:auto;white-space:nowrap;font-size:12.5px}
+.acts{display:flex;gap:6px}
+.acts button{flex:none;backdrop-filter:blur(14px);height:48px;white-space:nowrap}
+.acts button:not(.pri){background:var(--panel)}
+@media (max-width:1420px){.brand span{display:none}.seg button{padding:8px 9px;font-size:13.5px}}
+@media (max-width:1120px){claude-header{flex-wrap:wrap}.seg{order:3;flex:1 1 100%}.search{max-width:none}.brand{min-height:48px}}
+@media (max-width:560px){.acts .opt{display:none}}
+#bFind{display:none}#bFind svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@media (max-width:860px){.brand{flex:1}.acts{order:2}.seg{order:3}.search{order:4}claude-header .search{display:none}body.finding claude-header .search{display:block;flex:1 1 100%}#bFind{display:grid;place-items:center;width:48px;padding:0}}
+body.hero claude-header,body.hero #left,body.hero #dock,body.bare claude-header,body.bare #left,body.bare #dock,body.bare .drawer{opacity:0;visibility:hidden}
+</style>
+<claude-header id="top">
+  <button class="brand panel" id="bHome" title="Về màn hình mở đầu"><b>MovieLens Universe</b><span id="brandSub">Đề tài 11, Lập trình khoa học dữ liệu</span></button>
+  <nav id="views" class="seg panel" role="tablist" aria-label="Bố cục dữ liệu">
+    <button role="tab" data-v="galaxy" aria-selected="true">Thiên hà</button>
+    <button role="tab" data-v="genres">Thể loại</button>
+    <button role="tab" data-v="timeline">Thời gian</button>
+    <button role="tab" data-v="popularity">Phổ biến</button>
+    <button role="tab" data-v="distribution">Phân phối</button>
+    <button role="tab" data-v="matrix">Ma trận</button>
+    <button role="tab" data-v="audience">Khán giả</button>
+  </nav>
+  <div class="search"><input id="q" type="search" placeholder="Tìm phim, tag, năm, #userId… (Ctrl K)" autocomplete="off" aria-label="Tìm phim, tag, năm hoặc người xem" aria-controls="qs"><div id="qs" class="panel sug" role="listbox" hidden></div></div>
+  <div class="acts">
+    <button id="bFind" aria-label="Tìm phim"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+    <button id="bTour" class="pri" title="Chế độ thuyết trình (T)">Thuyết trình</button>
+    <button id="bInstall" class="opt" hidden>Cài thành ứng dụng</button>
+  </div>
+</claude-header>
+
+<style>
+#left{position:fixed;left:10px;top:calc(var(--hdr,58px) + 18px);width:318px;max-height:calc(100dvh - var(--hdr,58px) - 34px);overflow:auto;z-index:10;padding:16px;scrollbar-width:thin;transition:opacity .4s}
+#left h1{font-size:22px;font-weight:800}
+#viText{margin:8px 0 0;color:#cfe5e1;font-size:14px}
+#viExtra{margin-top:12px}
+#filters{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+#filters summary{cursor:pointer;font-weight:700;padding:6px 0;list-style:none;display:flex;justify-content:space-between}
+#filters summary::after{content:'−';color:var(--mut)}#filters:not([open]) summary::after{content:'+'}
+.lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:12px 0 6px;gap:8px}
+.lbl b{color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:5px 9px;min-height:32px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.chip i{width:9px;height:9px;border-radius:50%;flex:none}
+.chip[aria-pressed=true]{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45);color:#fff}
+input[type=range]{width:100%;accent-color:var(--acc2);height:28px}
+.dual{position:relative;height:28px}.dual input{position:absolute;inset:0;pointer-events:none;background:none;-webkit-appearance:none;appearance:none}
+.dual input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--acc2);border:2px solid var(--bg)}
+.dual input::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:var(--acc2);border:2px solid var(--bg)}
+.dual::before{content:'';position:absolute;left:0;right:0;top:13px;height:3px;border-radius:3px;background:rgba(255,255,255,.14)}
+.mini{display:flex;gap:4px}.mini button{flex:1;min-height:36px;padding:6px 8px;font-size:13px}
+.mini button[aria-pressed=true]{background:rgba(91,227,209,.18);border-color:var(--acc2);color:#fff}
+#fCount{font-size:13px;color:var(--mut);margin:12px 0 0}
+.mlist{display:flex;flex-direction:column;gap:1px;margin-top:6px}
+.mlist button{font-size:13.5px;padding:6px 8px}
+.mlist .rk{color:var(--mut);width:1.4em;flex:none;text-align:right}
+.mlist .cd{width:9px;height:9px;border-radius:50%;flex:none;align-self:center}
+.bars{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.bar{display:grid;grid-template-columns:7.8em 1fr 3.4em;gap:8px;align-items:center;font-size:12.5px}
+.bar i{display:block;height:10px;border-radius:5px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.heat{display:grid;grid-template-columns:6.6em repeat(7,1fr);gap:2px;font-size:10.5px;margin-top:8px}
+.heat div,.heat button{padding:3px 0;text-align:center;border-radius:3px;border:0;min-height:0;font-size:10.5px;line-height:1.25}.heat .h{color:var(--mut);text-align:left}
+.heat button{cursor:pointer;transition:transform .12s,box-shadow .12s}.heat button:hover{transform:scale(1.1);z-index:1;box-shadow:0 0 0 1.5px #fff}.heat button.on{box-shadow:0 0 0 2px #fff;font-weight:800}
+.bar.on{background:rgba(91,227,209,.14)!important;border-radius:6px;padding:2px 5px!important}
+.tag-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:4px 9px;min-height:28px;border-radius:16px;border:1px solid rgba(91,227,209,.28);background:rgba(91,227,209,.08);color:#d9f7f2}
+.tag-chip:hover,.tag-chip[aria-pressed=true]{background:rgba(91,227,209,.22);border-color:var(--acc2);color:#fff}
+.tag-chip small{color:var(--mut);font-size:11px}
+.mv-head{display:flex;gap:12px;align-items:flex-start;margin-top:4px}
+.mv-poster{width:76px;height:112px;border-radius:10px;flex:none;object-fit:cover;border:1px solid var(--line);background:rgba(255,255,255,.04);overflow:hidden;display:block}
+.mv-ov{font-size:13px;color:#cfe5e1;margin:8px 0 0;line-height:1.45;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.pre-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.pre-chips button{font-size:12px;min-height:30px;padding:4px 9px;border-radius:16px}
+.msg-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.msg-chips button{font-size:12px;min-height:28px;padding:3px 9px;border-radius:14px;background:rgba(91,227,209,.12);border-color:rgba(91,227,209,.32);color:#eaf5f2}
+.msg-chips button:hover{background:rgba(91,227,209,.24)}
+.cfg-box{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.cfg-box summary{cursor:pointer;font-size:13px;color:var(--mut);font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.cfg-box summary::after{content:'+'} .cfg-box[open] summary::after{content:'−'}
+.cfg-box input{width:100%;height:38px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:rgba(0,0,0,.25);font-size:13px;margin-top:4px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:2px 8px;border-radius:99px;background:rgba(91,227,209,.14);color:var(--acc2);font-weight:600;vertical-align:middle}
+.b-gold{background:rgba(255,224,138,.18);color:var(--you)}.b-teal{background:rgba(91,227,209,.16);color:var(--acc2)}.b-red{background:rgba(255,90,95,.18);color:#ff9498}.b-purp{background:rgba(218,119,242,.18);color:#e7b5ff}.b-mut{background:rgba(255,255,255,.1);color:var(--mut)}
+.ctx-row{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px}
+.ctx-pill{font-size:11.5px;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#d9f7f2;min-height:0;cursor:pointer}
+.ctx-pill:hover{border-color:var(--acc2);background:rgba(91,227,209,.12)}
+.spark-box{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px}
+.spark-svg{display:block;width:100%;height:74px;overflow:visible}
+.spark-svg text{font:10px var(--f);fill:var(--mut)}
+.vlog{display:flex;flex-direction:column;gap:2px;margin-top:6px;max-height:190px;overflow:auto}
+.vrow{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;border:0;background:none;width:100%;text-align:left;min-height:32px;font-size:12.5px}
+.vrow:hover{background:rgba(91,227,209,.12)}
+.vstar{font-weight:700;font-variant-numeric:tabular-nums;min-width:2.8em;text-align:right}
+.yr-strip{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;margin-top:6px;scrollbar-width:thin}
+.yr-strip button{flex:none;font-size:12px;padding:5px 9px;min-height:30px;border-radius:9px;white-space:nowrap}
+.uh-bar{display:flex;gap:6px;margin-top:8px}
+.uh-bar input{flex:1;height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:rgba(0,0,0,.22);font-size:13px}
+.uh-bar select{background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:0 8px;font-size:12px;height:36px}
+.cat-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:9px;min-height:42px;font-size:13px}
+.cat-item:hover{background:rgba(91,227,209,.12)}
+.cat-item .ci-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.cat-item .ci-main{flex:1;overflow:hidden}
+.cat-item .ci-t{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-item .ci-s{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-item .ci-r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cmp-card{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px}
+.cmp-card.a{border-color:rgba(255,224,138,.45)}.cmp-card.b{border-color:rgba(91,227,209,.45)}
+.cmp-card b{display:block;font-size:14.5px;line-height:1.25}.cmp-card small{color:var(--mut);font-size:12px}
+.cmp-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.cmp-tbl td,.cmp-tbl th{padding:6px 4px;border-bottom:1px solid var(--line)}
+.cmp-tbl th{color:var(--mut);font-weight:500;text-align:center}
+.cmp-tbl td:first-child{color:var(--mut);text-align:left}.cmp-tbl td:nth-child(2),.cmp-tbl td:nth-child(3){text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.cmp-tbl .win{color:var(--acc2)}.cmp-tbl .winA{color:var(--you)}
+.dual-hist{display:flex;align-items:flex-end;gap:3px;height:74px;margin:8px 0 2px}
+.dual-hist .bin{flex:1;height:100%;display:flex;align-items:flex-end;gap:1px}
+.dual-hist .bin i{flex:1;border-radius:2px 2px 0 0;min-height:2px}
+.split-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.08);margin:8px 0 4px}
+.split-bar i{display:block;height:100%}
+.star-half{font-size:12px;color:var(--you);font-weight:700;min-width:2.3em;text-align:right;font-variant-numeric:tabular-nums}
+#hMile{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(91,227,209,.09);border:1px solid rgba(91,227,209,.22);font-size:12.5px;color:#d9f7f2}
+#race .rw{cursor:pointer;border-radius:6px}#race .rw:hover .tr{background:rgba(91,227,209,.16)}
+#lToggle{display:none}
+@media (max-width:860px){#left{top:auto;bottom:86px;left:10px;right:10px;width:auto;max-height:36dvh}#left.min #viText,#left.min #viExtra,#left.min #filters{display:none}#lToggle{display:block;position:absolute;right:10px;top:10px;min-height:32px;padding:4px 10px}}
+</style>
+<aside id="left" class="panel" aria-label="Thông tin bố cục và bộ lọc">
+  <button id="lToggle" aria-label="Thu gọn hoặc mở bảng">Thu gọn</button>
+  <section>
+    <h1 id="viTitle">Thiên hà vị giác</h1>
+    <p id="viText"></p>
+    <div id="viExtra"></div>
+  </section>
+  <details id="filters" open>
+    <summary>Bộ lọc và hiển thị</summary>
+    <div id="fRows">
+    <div class="lbl"><span>Thể loại</span><span style="display:inline-flex;gap:8px;align-items:center"><button id="gMode" class="mut" style="border:1px solid var(--line);min-height:0;padding:1px 7px;border-radius:10px;background:rgba(255,255,255,.04);font-size:11.5px" title="Bất kỳ (OR): khớp ít nhất 1 thể loại · Tất cả (AND): khớp mọi thể loại đã chọn">Khớp: bất kỳ</button><button id="gClear" class="mut" style="border:0;min-height:0;padding:0;background:none;font-size:12.5px">bỏ chọn</button></span></div>
+    <div id="gchips" class="chips"></div>
+    <div id="tagBar" hidden style="margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap"></div>
+    <div class="lbl"><span>Năm phát hành</span><b id="yOut">1902–2018</b></div>
+    <div class="dual"><input id="y0" type="range" min="1902" max="2018" step="1" value="1902" aria-label="Năm từ"><input id="y1" type="range" min="1902" max="2018" step="1" value="2018" aria-label="Năm đến"></div>
+    <div class="lbl"><span>Điểm trung bình tối thiểu</span><b id="rOut">Tất cả</b></div>
+    <input id="rmin" type="range" min="0" max="4.5" step="0.5" value="0" aria-label="Điểm trung bình tối thiểu">
+    <div class="lbl"><span>Số lượt chấm tối thiểu</span><b id="nOut">0</b></div>
+    <input id="nmin" type="range" min="0" max="12" step="1" value="0" aria-label="Số lượt chấm tối thiểu">
+    <div class="lbl"><span>Màu sao</span></div>
+    <div class="mini" id="cMode"><button data-c="cluster" aria-pressed="true">Chòm sao</button><button data-c="genre" aria-pressed="false">Thể loại</button><button data-c="rating" aria-pressed="false">Điểm</button></div>
+    </div>
+    <div class="lbl"><span>Chuyển động</span></div>
+    <div class="mini"><button id="bSpin" aria-pressed="true">Tự xoay</button><button id="bReset">Về góc nhìn đầu</button></div>
+    <div class="lbl"><span>Chất lượng hình</span><b id="qOut"></b></div>
+    <div class="mini" id="qMode"><button data-q="auto" aria-pressed="true">Tự động</button><button data-q="high" aria-pressed="false">Cao</button><button data-q="low" aria-pressed="false">Nhẹ</button></div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:12px"><p id="fCount" class="num" style="margin:0"></p><button id="fOpenCat" style="border:0;background:none;padding:0;min-height:0;font-size:12.5px;color:var(--acc2);white-space:nowrap" title="Mở danh sách toàn bộ phim đang khớp trong Danh mục">Xem danh sách →</button></div>
+    <div class="mini" style="margin-top:8px"><button id="fReset" hidden>Đặt lại bộ lọc</button><button id="fCsv" title="Xuất danh sách phim đang lọc thành file CSV">Xuất CSV</button></div>
+  </details>
+</aside>
+<div id="hud" class="panel" aria-live="polite">
+  <span class="pulse-dot" id="hudDot"></span>
+  <span class="htxt" id="hudTxt">Toàn cảnh · 9.742 phim</span>
+  <button id="hudRand" title="Bay tới một phim ngẫu nhiên thuộc mọi nhóm (X)">🎲 Phim lạ</button>
+  <button id="hudCruise" aria-pressed="false" title="Bật/tắt chế độ tự bay khám phá (V)">✈ Du hành</button>
+</div>
+<div id="cruiseCard" class="panel" hidden aria-live="polite"></div>
+
+<style>
+#dock{position:fixed;left:var(--fl);right:var(--fr);bottom:12px;margin:auto;width:fit-content;max-width:calc(100vw - var(--fl) - var(--fr));z-index:11;display:flex;gap:1px;padding:4px 5px;overflow-x:auto;scrollbar-width:none;transition:opacity .4s}
+#dock::-webkit-scrollbar{display:none}
+#dock button{flex:none;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 6px;min-height:46px;font-size:11px;color:#c4dcd8;border-radius:10px;white-space:nowrap}
+#dock button:hover{background:rgba(255,255,255,.08);color:#fff}
+#dock button[aria-pressed=true]{background:rgba(91,227,209,.18);color:#fff}
+#dock svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#dock button[aria-pressed=true] svg{color:var(--acc2)}
+@media (max-width:1520px){body.paneled #dock span{display:none}body.paneled #dock button{min-height:40px;padding:5px 7px;justify-content:center}}
+@media (max-width:1240px){#dock span{display:none}#dock button{min-height:40px;padding:5px 7px;justify-content:center}}
+.drawer{position:fixed;right:10px;top:calc(var(--hdr,58px) + 18px);width:368px;max-height:calc(100dvh - var(--hdr,58px) - 34px);overflow:auto;z-index:12;padding:16px;scrollbar-width:thin}
+.drawer h2{font-size:21px;font-weight:800;padding-right:70px}
+.drawer .x{position:absolute;right:10px;top:10px;min-height:34px;padding:4px 10px}
+.gch{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.stats.t3{grid-template-columns:repeat(3,1fr)}.stats.t2{grid-template-columns:1fr 1fr}
+.stats div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px}
+.stats b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.stats span{font-size:12px;color:var(--mut)}
+.hist{display:flex;align-items:flex-end;gap:3px;height:58px;margin:6px 0 2px}
+.hist i{flex:1;border-radius:3px 3px 0 0;min-height:2px}
+.histx{display:flex;gap:3px;font-size:10.5px;color:var(--mut)}.histx span{flex:1;text-align:center}
+.sub{font-size:13.5px;font-weight:700;margin:16px 0 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.simrow{display:grid;align-items:center;width:64px;align-self:center}
+.simrow i{display:block;height:6px;border-radius:3px;background:var(--acc2)}
+.links{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.links a,.links button{font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;text-decoration:none;min-height:38px}
+.links a{color:var(--acc2)}
+.stars{display:inline-flex;gap:1px}
+.stars button{border:0;background:none;padding:0 1px;min-height:28px;font-size:19px;line-height:1;color:rgba(255,255,255,.25)}
+.stars button.on{color:var(--you)}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.fld{width:100%;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.22);font-size:16px}
+.wide{width:100%;margin-top:10px}
+@media (max-width:860px){.drawer{top:auto;bottom:86px;left:10px;right:10px;width:auto;max-height:52dvh}}
+</style>
+<nav id="dock" class="panel" aria-label="Công cụ"></nav>
+<aside id="right" class="panel drawer" hidden aria-live="polite"></aside>
+
+<aside id="rec" class="panel drawer" hidden aria-label="Gu của bạn">
+  <button class="x" data-close="rec">Đóng</button>
+  <h2>Gu của bạn</h2>
+  <p class="note">Chấm vài phim đã xem (bấm lần 2 vào cùng ngôi sao để chấm nửa sao): các phim đó nối thành chòm sao của bạn, và mô hình k-NN có hiệu chỉnh độ lệch người dùng gợi ý phim hợp gu kèm lý do.</p>
+  <input id="meName" class="fld" style="margin-top:12px" maxlength="24" placeholder="Tên hiển thị trên chòm sao" aria-label="Tên hiển thị" autocomplete="off">
+  <div class="sub" style="margin-top:10px"><span>Thử nhanh một gu mẫu</span></div>
+  <div id="recPre" class="pre-chips">
+    <button data-taste="anim">Hoạt hình Pixar</button>
+    <button data-taste="scifi">Khoa học viễn tưởng</button>
+    <button data-taste="crime">Kinh điển Tội phạm</button>
+    <button data-taste="horror">Kinh dị & Giật gân</button>
+  </div>
+  <div class="search" style="max-width:none;margin:8px 0 0"><input id="rq" type="search" placeholder="Thêm phim bạn đã xem…" autocomplete="off" aria-label="Tìm phim để chấm" aria-controls="rqs"><div id="rqs" class="panel sug" role="listbox" hidden style="top:52px"></div></div>
+  <div class="sub"><span>Chấm nhanh phim</span><span class="mini" id="quickDeck" style="width:auto;gap:3px"><button data-qd="pop" aria-pressed="true" style="min-height:26px;padding:2px 7px;font-size:11.5px">Phổ biến</button><button data-qd="mix" aria-pressed="false" style="min-height:26px;padding:2px 7px;font-size:11.5px">Đa gu</button><button data-qd="gems" aria-pressed="false" style="min-height:26px;padding:2px 7px;font-size:11.5px">Ẩn mình</button><button data-qd="shuf" style="min-height:26px;padding:2px 7px;font-size:11.5px" title="Đổi 8 phim khác">↻</button></span></div>
+  <div id="quick" class="mlist"></div>
+  <div class="sub"><span id="ratedHead">Bạn đã chấm</span><button id="rClear" style="min-height:30px;padding:2px 10px;font-size:12.5px;font-weight:400">Xóa hết</button></div>
+  <div id="rated" class="mlist"></div>
+  <div id="meWho"></div>
+  <div class="sub"><span>Phim gợi ý cho bạn</span><span style="display:inline-flex;gap:4px;align-items:center"><select id="recEra" aria-label="Lọc năm gợi ý" style="background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:3px 6px;font-size:12px"><option value="0">Mọi năm</option><option value="1990">Từ 1990</option><option value="2000">Từ 2000</option><option value="2010">Từ 2010</option></select><button id="recCsv" style="min-height:28px;padding:2px 8px;font-size:12px;font-weight:400" title="Xuất danh sách gợi ý ra CSV">CSV</button></span></div>
+  <div id="recs" class="mlist"></div>
+  <p id="recNote" class="note"></p>
+</aside>
+
+<style>
+#hDate{margin:10px 0 0;font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+#race{position:relative;margin-top:8px}
+#race .rw{position:absolute;left:0;right:0;height:27px;display:grid;grid-template-columns:1.5em 1fr 2.6em;gap:8px;align-items:center;font-size:13px;transition:transform .35s cubic-bezier(.3,.8,.3,1),opacity .25s}
+#race .tr{position:relative;height:22px;border-radius:6px;background:rgba(255,255,255,.05);overflow:hidden}
+#race .tr i{position:absolute;inset:0 auto 0 0;border-radius:6px;opacity:.55}
+#race .tr span{position:relative;display:block;padding:0 8px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#race .rk{color:var(--mut);text-align:right}#race .n{text-align:right;font-variant-numeric:tabular-nums}
+#scrub{position:fixed;left:var(--fl);right:var(--fr);bottom:88px;margin:auto;width:min(760px,calc(100vw - var(--fl) - var(--fr) - 8px));z-index:11;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px}
+#scrub .tk{position:relative;height:52px}
+#scrub svg{position:absolute;inset:0 0 16px;width:100%;height:36px;overflow:visible}
+#scrub input{position:absolute;left:0;right:0;bottom:-2px;margin:0;height:22px}
+#hPlay{min-width:88px;min-height:44px}
+body.hero #scrub,body.bare #scrub,body.touring #scrub{display:none!important}
+@media (max-width:860px){#scrub{bottom:calc(52dvh + 94px);grid-template-columns:auto 1fr}#scrub .mini{display:none}}
+</style>
+<aside id="hist" class="panel drawer" hidden aria-label="Tua lại lịch sử">
+  <button class="x" data-close="hist">Đóng</button>
+  <h2>Tua lại lịch sử</h2>
+  <p id="hDate" class="num">Tháng 3, 1996</p>
+  <div class="stats t3"><div><b id="hCnt">0</b><span>lượt chấm</span></div><div><b id="hUsr">0</b><span>người xem</span></div><div><b id="hAvg">–</b><span>điểm trung bình</span></div></div>
+  <div id="hMile"></div>
+  <div class="sub"><span>Phim được chấm nhiều nhất</span><span class="mut" style="font-weight:400;font-size:11.5px">bấm để rọi</span></div>
+  <div id="race"></div>
+  <p class="note">Mỗi ngôi sao chỉ hiện ra khi có lượt chấm đầu tiên, lóe sáng khi có thêm lượt và lớn dần theo tổng số lượt.</p>
+</aside>
+<div id="scrub" class="panel" hidden>
+  <button id="hPlay" class="pri">Dừng</button>
+  <div class="tk"><svg id="hBars" preserveAspectRatio="none" aria-hidden="true"></svg><input id="hT" type="range" min="0" max="272" step="0.1" value="0" aria-label="Thời điểm"></div>
+  <div class="mini" id="hSpeed" aria-label="Tốc độ"><button data-sp="1" aria-pressed="true">1×</button><button data-sp="2" aria-pressed="false">2×</button><button data-sp="4" aria-pressed="false">4×</button></div>
+</div>
+
+<style>
+#trChart{display:block;width:100%;height:190px;margin-top:10px;overflow:visible}
+#trChart text{font:11.5px var(--f);fill:var(--mut)}
+.key{display:flex;gap:14px;font-size:12.5px;color:var(--mut);margin-top:4px}.key i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.guess{width:100%;border-collapse:collapse;font-size:13px}
+.guess th{font-weight:500;color:var(--mut);text-align:left;padding:4px 0}
+.guess td{padding:5px 0;border-top:1px solid var(--line)}
+.guess td:nth-child(n+2),.guess th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums;padding-left:8px;white-space:nowrap}
+#trSay{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05);font-size:13.5px}
+</style>
+<aside id="train" class="panel drawer" hidden aria-label="Huấn luyện mô hình trực tiếp">
+  <button class="x" data-close="train">Đóng</button>
+  <h2>Huấn luyện trực tiếp</h2>
+  <p class="note" id="trIntro"></p>
+  <div class="mini" style="margin-top:12px"><button id="trGo" class="pri" style="flex:1.4">Bắt đầu học</button><button id="trStep" title="Học thêm đúng 1 vòng">+1 vòng</button><button id="trReset">Học lại</button></div>
+  <div class="lbl" style="margin-top:8px"><span>Tốc độ huấn luyện</span><span class="mini" id="trSpd" style="width:132px"><button data-tsp="1.6" aria-pressed="false" style="min-height:28px;padding:2px">1×</button><button data-tsp="3.2" aria-pressed="true" style="min-height:28px;padding:2px">2×</button><button data-tsp="6.5" aria-pressed="false" style="min-height:28px;padding:2px">4×</button></span></div>
+  <div class="stats" style="grid-template-columns:.7fr 1fr 1.2fr 1fr"><div><b id="trEp">0</b><span>vòng</span></div><div><b id="trA">–</b><span>RMSE học</span></div><div><b id="trB">–</b><span style="white-space:nowrap">RMSE test</span></div><div><b id="trMae">–</b><span>MAE test</span></div></div>
+  <p class="note" id="trBestLine" style="margin-top:0"></p>
+  <svg id="trChart" role="img" aria-label="Biểu đồ RMSE theo vòng học"></svg>
+  <div class="key" style="flex-wrap:wrap"><span><i style="background:#93b6b2"></i>Tập học</span><span><i style="background:#5be3d1"></i>Tập kiểm tra</span><span id="trGhostKey" hidden><i style="border-top:2px dashed #ff922b;height:0;background:none"></i><span id="trGhostLbl">Lần trước</span></span></div>
+  <p id="trSay"></p>
+  <div class="sub"><span>Thử một kịch bản</span></div>
+  <div class="mini" id="trPre"><button data-pre="good" aria-pressed="true">Cân bằng</button><button data-pre="over" aria-pressed="false">Học vẹt</button><button data-pre="slow" aria-pressed="false">Học chậm</button></div>
+  <div class="lbl"><span>Số nhân tố ẩn k</span><b id="trKo">16</b></div><input id="trK" type="range" min="2" max="40" step="1" value="16" aria-label="Số nhân tố ẩn">
+  <div class="lbl"><span>Tốc độ học</span><b id="trLo">0,020</b></div><input id="trL" type="range" min="1" max="40" step="1" value="20" aria-label="Tốc độ học">
+  <div class="lbl"><span>Phạt trọng số λ (chống học vẹt)</span><b id="trRo">0,10</b></div><input id="trR" type="range" min="0" max="30" step="1" value="10" aria-label="Hệ số phạt">
+  <div class="sub"><span>Tô màu sao</span></div>
+  <div class="mini" id="trPaint"><button data-pt="poles" aria-pressed="true">Hai cực</button><button data-pt="cluster" aria-pressed="false">Chòm sao</button><button data-pt="genre" aria-pressed="false">Thể loại</button></div>
+  <p class="note" id="trPaintNote"></p>
+  <div class="sub"><span id="trNbHead">Hàng xóm trong không gian ẩn</span><select id="trWatch" aria-label="Chọn phim để theo dõi hàng xóm" style="background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:3px 6px;font-size:12px;max-width:160px"></select></div>
+  <p class="note" id="trNb" style="margin-top:0"></p>
+  <div class="sub"><span>Đoán thử lượt chấm đã giấu</span></div>
+  <table class="guess"><thead><tr><th>Phim</th><th>Thật</th><th>Đoán</th></tr></thead><tbody id="trGuess"></tbody></table>
+</aside>
+
+<style>
+#pathSteps{margin-top:10px;display:flex;flex-direction:column}
+.stp{display:grid;grid-template-columns:28px 1fr;gap:10px}
+.stp .no{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--you);color:#231a00;font-weight:800;font-size:14px}
+.stp button{border:0;background:none;text-align:left;padding:2px 0;min-height:28px;font-weight:700;font-size:15px}
+.stp .lk{grid-column:1/-1;margin:2px 0 6px 13px;padding:6px 0 8px 26px;border-left:2px solid rgba(255,224,138,.45);font-size:13px;color:var(--mut)}
+</style>
+<aside id="path" class="panel drawer" hidden aria-label="Nối hai phim">
+  <button class="x" data-close="path">Đóng</button>
+  <h2>Nối hai phim</h2>
+  <p class="note" id="paIntro"></p>
+  <div class="search" style="max-width:none;margin:12px 0 0"><input id="pa" type="search" placeholder="Từ phim…" autocomplete="off" aria-label="Phim bắt đầu"><div id="pas" class="panel sug" role="listbox" hidden style="top:52px"></div></div>
+  <div class="search" style="max-width:none;margin:8px 0 0"><input id="pb" type="search" placeholder="Đến phim…" autocomplete="off" aria-label="Phim đích"><div id="pbs" class="panel sug" role="listbox" hidden style="top:52px"></div></div>
+  <div class="mini" style="margin-top:8px"><button id="paRide" class="pri" style="flex:1.5">Bay dọc đường</button><button id="paSwap">Đảo chiều</button><button id="paRand">Ngẫu nhiên</button></div>
+  <div id="pathSteps"></div>
+  <p class="note" id="paNote"></p>
+</aside>
+
+<style>
+.duel{display:grid;gap:10px;margin-top:12px}
+.duel button{display:block;width:100%;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);min-height:92px}
+.duel button b{display:block;font-size:18px;line-height:1.2}.duel button span{font-size:13px;color:var(--mut)}
+.duel button .pt{display:block;margin-top:8px;font-size:26px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.duel button.ok{border-color:var(--acc2);background:rgba(91,227,209,.16)}.duel button.no{border-color:var(--acc);background:rgba(255,90,95,.14)}
+#qzTop{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px}
+#qzTop b{font-size:20px;font-variant-numeric:tabular-nums}
+</style>
+<aside id="quiz" class="panel drawer" hidden aria-label="Đố vui">
+  <button class="x" data-close="quiz">Đóng</button>
+  <h2>Đố vui: phim nào điểm cao hơn?</h2>
+  <div class="mini" id="qzMode" style="margin-top:12px"><button data-tm="1" aria-pressed="true">Một người</button><button data-tm="2" aria-pressed="false">Hai đội</button></div>
+  <div class="mini" id="qzPool" style="margin-top:6px"><button data-qp="pop" aria-pressed="true" style="min-height:30px;padding:3px 8px;font-size:12px">Kinh điển (≥50 lượt)</button><button data-qp="all" aria-pressed="false" style="min-height:30px;padding:3px 8px;font-size:12px">Mở rộng (≥10 lượt)</button></div>
+  <div id="qzTop"></div>
+  <div id="qzBody"></div>
+</aside>
+
+<aside id="cmp" class="panel drawer" hidden aria-label="So sánh hai phim">
+  <button class="x" data-close="cmp">Đóng</button>
+  <h2>So sánh hai phim</h2>
+  <p class="note">Đối chiếu trực tiếp phân bố điểm, mức độ gây tranh cãi và phản ứng của những khán giả đã xem cả hai phim.</p>
+  <div class="search" style="max-width:none;margin:10px 0 0"><input id="ca" type="search" placeholder="Phim A (vàng)…" autocomplete="off" aria-label="Phim thứ nhất"><div id="cas" class="panel sug" role="listbox" hidden style="top:52px"></div></div>
+  <div class="search" style="max-width:none;margin:8px 0 0"><input id="cb" type="search" placeholder="Phim B (xanh)…" autocomplete="off" aria-label="Phim thứ hai"><div id="cbs" class="panel sug" role="listbox" hidden style="top:52px"></div></div>
+  <div class="mini" style="margin-top:8px"><button id="cmRand" class="pri" style="flex:1.4">Cặp kinh điển</button><button id="cmSwap">Đảo</button><button id="cmPath">Nối phim</button></div>
+  <div id="cmpBody"></div>
+</aside>
+
+<aside id="tags" class="panel drawer" hidden aria-label="Khám phá tag">
+  <button class="x" data-close="tags">Đóng</button>
+  <h2>Khám phá Tag</h2>
+  <p class="note" id="tagIntro">Các từ khóa do chính khán giả MovieLens gắn cho phim. Bấm một tag để thắp sáng cụm phim đó trong thiên hà 3D.</p>
+  <input id="tagQ" class="fld" type="search" style="margin-top:10px" placeholder="Lọc tag (ví dụ: disney, superhero, twist…)" aria-label="Tìm tag" autocomplete="off">
+  <div class="mini" id="tagSort" style="margin-top:8px"><button data-ts="pop" aria-pressed="true">Phổ biến nhất</button><button data-ts="high" aria-pressed="false">Điểm cao nhất</button></div>
+  <div id="tagCloud" class="chips" style="margin-top:10px;max-height:190px;overflow:auto"></div>
+  <div id="tagDetail"></div>
+</aside>
+
+<aside id="cat" class="panel drawer" hidden aria-label="Danh mục 9.742 phim">
+  <button class="x" data-close="cat">Đóng</button>
+  <h2>Danh mục 9.742 phim</h2>
+  <p class="note">Duyệt chi tiết toàn bộ danh mục — từ kinh điển đến hàng nghìn phim hiếm, phim ẩn mình hay chưa có lượt chấm.</p>
+  <input id="catQ" class="fld" type="search" style="margin-top:10px" placeholder="Lọc tên phim, năm, tag, thể loại…" aria-label="Lọc danh mục phim" autocomplete="off">
+  <div id="catPre" class="pre-chips" style="margin-top:8px">
+    <button data-cp="all" aria-pressed="true">Tất cả</button>
+    <button data-cp="rare" aria-pressed="false">Phim hiếm (1–10)</button>
+    <button data-cp="gems" aria-pressed="false">Ẩn mình</button>
+    <button data-cp="polar" aria-pressed="false">Tranh cãi</button>
+    <button data-cp="old" aria-pressed="false">Trước 1970</button>
+    <button data-cp="tagged" aria-pressed="false">Có tag</button>
+    <button data-cp="zero" aria-pressed="false">Chưa chấm</button>
+  </div>
+  <div class="uh-bar">
+    <select id="catSort" aria-label="Sắp xếp danh mục" style="flex:1">
+      <option value="wr">Xếp theo điểm WR</option>
+      <option value="mean">Điểm TB cao nhất</option>
+      <option value="least">Ít lượt chấm nhất</option>
+      <option value="most">Nhiều lượt chấm nhất</option>
+      <option value="polar">Gây tranh cãi nhất (σ)</option>
+      <option value="new">Phát hành mới nhất</option>
+      <option value="old">Phát hành cũ nhất</option>
+      <option value="az">Tên A → Z</option>
+    </select>
+    <button id="catUseF" aria-pressed="true" style="min-height:36px;padding:4px 9px;font-size:12px" title="Bật/tắt đồng bộ với bộ lọc cột trái">Theo bộ lọc</button>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px">
+    <span id="catInfo" class="note" style="margin:0"></span>
+    <span style="display:inline-flex;gap:4px"><button id="catRand" style="min-height:28px;padding:2px 8px;font-size:12px">🎲 Ngẫu nhiên</button><button id="catCsv" style="min-height:28px;padding:2px 8px;font-size:12px">CSV</button></span>
+  </div>
+  <div id="catList" style="margin-top:6px"></div>
+  <button id="catMore" class="wide" hidden>Xem thêm phim…</button>
+</aside>
+
+<style>
+#chat{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.msg{padding:10px 12px;border-radius:12px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{background:rgba(255,90,95,.16);align-self:flex-end;max-width:88%}
+.msg.bot{background:rgba(255,255,255,.05)}
+#aiForm{display:flex;gap:6px;position:sticky;bottom:0;padding-top:6px;background:linear-gradient(transparent,var(--panel) 30%)}
+#aiQ{flex:1;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.2);font-size:16px}
+#aiTry{display:flex;flex-wrap:wrap;gap:5px}
+#aiTry button{font-size:12.5px;min-height:32px;padding:4px 9px;text-align:left}
+</style>
+<aside id="ai" class="panel drawer" hidden aria-label="Trợ lý dữ liệu">
+  <button class="x" data-close="ai">Đóng</button>
+  <h2>Trợ lý dữ liệu <span id="aiModeBadge" class="badge">Offline</span></h2>
+  <p class="note" id="aiDesc">Hỏi đáp trực tiếp trên toàn bộ dữ liệu MovieLens (chạy ngay cả khi ngoại tuyến) và tự động điều khiển thiên hà 3D.</p>
+  <div id="aiTry">
+    <button>Phim nào giống Inception nhất?</button>
+    <button>Nối Toy Story với The Godfather giúp tôi</button>
+    <button>So sánh The Dark Knight và Inception</button>
+    <button>Thể loại nào được chấm cao nhất?</button>
+    <button>Gợi ý phim cho người thích Toy Story và Shrek</button>
+    <button>Phim nào gây tranh cãi nhất?</button>
+    <button>Vì sao cần điểm có trọng số?</button>
+    <button>Học vẹt (overfitting) là gì, cho tôi xem thử</button>
+  </div>
+  <div id="chat" aria-live="polite"></div>
+  <form id="aiForm"><input id="aiQ" placeholder="Hỏi về phim, thể loại, tag, mô hình…" aria-label="Câu hỏi" autocomplete="off"><button id="aiSend" type="submit">Gửi</button></form>
+  <details id="apiCfg" class="cfg-box">
+    <summary>Cài đặt mở rộng (Poster TMDB & Gemini API)</summary>
+    <p class="note" style="margin-top:6px">Tùy chọn, chỉ lưu trên trình duyệt của bạn (localStorage). Không cần khóa vẫn dùng đầy đủ chế độ cục bộ.</p>
+    <div class="lbl" style="margin-top:8px"><span>Khóa TMDB API (hiện poster thật)</span><b id="tmdbSt">tắt</b></div>
+    <input id="cfgTmdb" type="password" placeholder="TMDB API key (v3) hoặc Read Token…" autocomplete="off">
+    <div class="lbl" style="margin-top:8px"><span>Khóa Gemini API (nâng cấp chat LLM)</span><b id="gemSt">tắt</b></div>
+    <input id="cfgGemini" type="password" placeholder="AIza… (Gemini API key)" autocomplete="off">
+    <div class="mini" style="margin-top:8px"><button id="cfgSave" class="pri" type="button">Lưu cài đặt</button><button id="cfgClear" type="button">Xóa khóa</button></div>
+  </details>
+</aside>
+
+<style>
+#about ol{padding-left:20px;margin:8px 0;font-size:14px}#about li{margin:4px 0}
+#about table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+#about td,#about th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+#about th{color:var(--mut);font-weight:500}
+#about td:nth-child(n+2),#about th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+.kbd{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
+.kbd b{font-weight:500;background:rgba(255,255,255,.08);border-radius:5px;padding:0 7px;justify-self:start}
+</style>
+<aside id="about" class="panel drawer" hidden aria-label="Về mô hình">
+  <button class="x" data-close="about">Đóng</button>
+  <h2>Về mô hình</h2>
+  <p class="note" id="abData"></p>
+  <div class="sub"><span>Quy trình dữ liệu</span></div>
+  <ol>
+    <li>Làm sạch 4 bảng MovieLens: bỏ trùng, tách năm, chuẩn hóa thể loại và tag.</li>
+    <li>Thống kê từng phim: số lượt, điểm trung bình, điểm có trọng số WR = v/(v+m)·R + m/(v+m)·C.</li>
+    <li id="abSvd">Phân rã SVD ma trận người xem × phim (đã trừ điểm trung bình từng người).</li>
+    <li>Chiếu các nhân tố ẩn xuống 3D bằng t-SNE để dựng thiên hà vị giác.</li>
+    <li>Tìm phim tương tự bằng cosine và cosine trừ trung bình; dự đoán điểm bằng k-NN theo phim.</li>
+    <li id="abGraph">Nối các phim tương tự thành đồ thị, tìm đường ngắn nhất bằng thuật toán Dijkstra.</li>
+    <li>Chia người xem thành 5 nhóm bằng k-means trên tỷ lệ thể loại họ xem.</li>
+    <li>Đánh giá các mô hình dự đoán điểm trên tập kiểm tra.</li>
+  </ol>
+  <div class="sub"><span>Đánh giá mô hình dự đoán điểm</span></div>
+  <p class="note" id="abEval"></p>
+  <div id="abBars" class="bars"></div>
+  <table id="abTable"><thead><tr><th>Mô hình</th><th>RMSE</th><th>MAE</th></tr></thead><tbody></tbody></table>
+  <div class="sub"><span>Phím tắt</span></div>
+  <div class="kbd" id="abKeys"></div>
+  <div class="sub"><span>Thực hiện</span></div>
+  <p class="note" style="margin-top:0">Nguyễn Quang An (A52225) · GVHD: Ngô Mạnh Cường · Trường Đại học Thăng Long.<br>Dữ liệu: MovieLens latest-small, GroupLens Research, Đại học Minnesota (F. M. Harper và J. A. Konstan, 2015).</p>
+</aside>
+
+<style>
+#tour{position:fixed;inset:0;z-index:25;pointer-events:none}
+#tour>*{pointer-events:auto}
+#tCard{position:absolute;left:24px;bottom:96px;width:min(540px,max(400px,36vw),calc(100vw - 48px));padding:22px 24px}
+.kick{margin:0 0 8px;font-size:13.5px;color:var(--acc2);font-weight:600}
+#tTitle{font-size:clamp(26px,2.8vw,40px);font-weight:800;line-height:1.08}
+#tBig{margin:12px 0 0;font-size:clamp(18px,1.75vw,28px);font-weight:700;color:#fff;font-variant-numeric:tabular-nums;line-height:1.25}
+#tText{margin:10px 0 0;font-size:16px;color:#d6ebe7}
+#tExtra:empty{display:none}#tExtra{margin-top:12px}
+#tBar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:8px;max-width:calc(100vw - 20px)}
+#tBar button{min-height:44px;white-space:nowrap}
+#tDots{display:flex;gap:4px;padding:0 6px;overflow-x:auto}
+#tDots button{width:14px;height:14px;min-height:14px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.22);flex:none}
+#tDots button.on{background:var(--acc);box-shadow:0 0 0 3px rgba(255,90,95,.3)}
+#tBar button[aria-pressed=true]{border-color:var(--acc2);background:rgba(91,227,209,.18)}
+#tNotes{position:absolute;right:24px;top:24px;width:min(430px,calc(100vw - 48px));max-height:calc(100dvh - 130px);overflow:auto;padding:16px 20px;font-size:16px;line-height:1.6}
+#tNotes .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;font-size:13.5px;color:var(--acc2);font-weight:600}
+#tNotes .hd b{font-size:20px;color:#fff;font-variant-numeric:tabular-nums}
+#tNotes p{margin:0}#tNext2{margin-top:10px!important;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.find{margin:0;padding-left:20px;font-size:15px}.find li{margin:4px 0}
+body.touring claude-header,body.touring #left,body.touring #dock,body.touring .drawer:not(.intour){display:none}
+body.touring .drawer.intour{top:20px;max-height:calc(100dvh - 120px)}
+body.touring .drawer.intour .x{display:none}
+body.touring.withdrawer #tNotes{right:auto;left:24px;width:min(540px,max(400px,36vw),calc(100vw - 48px));font-size:14.5px;line-height:1.5}
+@media (max-width:860px){#tCard{left:10px;right:10px;width:auto;bottom:84px;padding:16px}#tNotes{top:10px;right:10px;left:10px;width:auto;max-height:40dvh}body.touring .drawer.intour{display:none}#tLen,#tFull{display:none}#tBar{left:10px;right:10px;transform:none;max-width:none}#tBar button{flex:none}#tDots{flex:1;min-width:0;scrollbar-width:none}}
+</style>
+<section id="tour" hidden aria-label="Chế độ thuyết trình">
+  <div id="tCard" class="panel" aria-live="polite">
+    <p class="kick" id="tKick"></p>
+    <h2 id="tTitle"></h2>
+    <p id="tBig"></p>
+    <p id="tText"></p>
+    <div id="tExtra"></div>
+  </div>
+  <div id="tNotes" class="panel" hidden><div class="hd"><span id="tWhere"></span><b id="tClock">00:00</b></div><p id="tNotesText"></p><div id="tVoiceRow" class="mini" style="margin-top:10px" hidden><button data-vr="0.9" aria-pressed="false" style="min-height:30px;padding:3px 6px;font-size:12px">Đọc 0,9×</button><button data-vr="1" aria-pressed="true" style="min-height:30px;padding:3px 6px;font-size:12px">Đọc 1,0×</button><button data-vr="1.2" aria-pressed="false" style="min-height:30px;padding:3px 6px;font-size:12px">Đọc 1,2×</button></div><p id="tNext2"></p></div>
+  <div id="tBar" class="panel">
+    <button id="tPrev" aria-label="Chương trước">←</button>
+    <div id="tDots" role="tablist" aria-label="Các chương"></div>
+    <button id="tNext" aria-label="Chương sau">→</button>
+    <button id="tLen" aria-pressed="false">Bản rút gọn</button>
+    <button id="tNoteB" aria-pressed="false" title="Ghi chú (N)">Ghi chú</button>
+    <button id="tSpeak" aria-pressed="false" hidden title="Giọng đọc tự thuyết trình">Tự thuyết trình</button>
+    <button id="tFull" title="Toàn màn hình (F)">Toàn màn hình</button>
+    <button id="tExit" title="Thoát (Esc)">Thoát</button>
+  </div>
+</section>
+
+<style>#toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:40;padding:10px 16px;font-size:14px}</style>
+<div id="toast" class="panel" role="status" hidden></div>
